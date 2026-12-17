@@ -1,5 +1,6 @@
 package mc959.flamingo;
 
+import com.mojang.serialization.MapCodec;
 import net.minecraft.block.BlockRenderType;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.BlockWithEntity;
@@ -10,16 +11,24 @@ import net.minecraft.item.ItemPlacementContext;
 import net.minecraft.state.StateManager;
 import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.util.shape.VoxelShapes;
+import net.minecraft.world.WorldAccess;
 
 public class FlamingoRingBlock extends BlockWithEntity {
     public static final BooleanProperty WATERLOGGED = BooleanProperty.of("waterlogged");
+    private static final MapCodec<FlamingoRingBlock> CODEC = createCodec(FlamingoRingBlock::new);
     private static final VoxelShape OUTLINE = VoxelShapes.cuboid(0.05, 0.0, 0.05, 0.95, 0.82, 0.95);
 
     public FlamingoRingBlock(Settings settings) {
         super(settings);
         setDefaultState(getStateManager().getDefaultState().with(WATERLOGGED, false));
+    }
+
+    @Override
+    protected MapCodec<? extends BlockWithEntity> getCodec() {
+        return CODEC;
     }
 
     @Override
@@ -39,13 +48,12 @@ public class FlamingoRingBlock extends BlockWithEntity {
     }
 
     @Override
-    public BlockState getStateForNeighborUpdate(BlockState state, net.minecraft.world.World world,
-            BlockPos pos, net.minecraft.util.math.Direction direction, BlockPos neighborPos,
-            BlockState neighborState, net.minecraft.util.math.random.Random random) {
+    protected BlockState getStateForNeighborUpdate(BlockState state, Direction direction, BlockState neighborState,
+            WorldAccess world, BlockPos pos, BlockPos neighborPos) {
         if (state.get(WATERLOGGED)) {
             world.scheduleFluidTick(pos, Fluids.WATER, Fluids.WATER.getTickRate(world));
         }
-        return super.getStateForNeighborUpdate(state, world, pos, direction, neighborPos, neighborState, random);
+        return super.getStateForNeighborUpdate(state, direction, neighborState, world, pos, neighborPos);
     }
 
     @Override
