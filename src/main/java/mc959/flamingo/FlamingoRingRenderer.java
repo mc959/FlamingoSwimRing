@@ -22,6 +22,13 @@ final class FlamingoRingGeometry {
         VertexConsumer out = consumers.getBuffer(RenderLayer.getEntityCutoutNoCull(WHITE));
         if (ORIGINAL_MODEL != null) {
             renderOriginal(ORIGINAL_MODEL, out, matrices.peek(), light, overlay);
+            // Add two tiny raised black eyes as separate geometry, not broad dark patches.
+            MatrixStack.Entry eyeEntry = matrices.peek();
+            Matrix4f eyeMatrix = eyeEntry.getPositionMatrix();
+            ellipsoid(out, eyeMatrix, eyeEntry, 0.255f, 0.600f, 0.438f,
+                    0.009f, 0.010f, 0.007f, 0, 0, 0, light, overlay);
+            ellipsoid(out, eyeMatrix, eyeEntry, 0.255f, 0.600f, 0.562f,
+                    0.009f, 0.010f, 0.007f, 0, 0, 0, light, overlay);
             return;
         }
         MatrixStack.Entry entry = matrices.peek();
@@ -57,13 +64,11 @@ final class FlamingoRingGeometry {
         float y=0.045f+(mesh.positions[p+1]-mesh.minY)*scale;
         float z=0.5f+(mesh.positions[p+2]-centerZ)*scale;
         int r=PINK_R,g=PINK_G,b=PINK_B;
-        // Keep the head pink, but tint the two eye patches black and the beak warm orange.
-        boolean eye = x>0.16f && x<0.35f && y>0.565f
-                && (Math.abs(z-0.438f)<0.035f || Math.abs(z-0.562f)<0.035f);
-        boolean beak = x<0.145f && y>0.36f && y<0.51f
-                && Math.abs(z-0.5f)<0.055f;
-        if (eye) { r=0; g=0; b=0; }
-        else if (beak) { r=255; g=145; b=12; }
+        // Preserve the original hot-pink body and head; tint the whole beak yellow.
+        // Eyes are rendered as two small, separate black ellipsoids above.
+        boolean beak = x<0.205f && y>0.325f && y<0.555f
+                && Math.abs(z-0.5f)<0.082f;
+        if (beak) { r=255; g=205; b=18; }
         vertex(out,matrix,entry,x,y,z,mesh.normals[p],mesh.normals[p+1],mesh.normals[p+2],r,g,b,light,overlay);
     }
 
