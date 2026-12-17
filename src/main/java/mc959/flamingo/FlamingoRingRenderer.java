@@ -7,6 +7,8 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import java.io.InputStream;
+import java.util.HashMap;
+import java.util.Map;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import org.joml.Matrix4f;
@@ -99,40 +101,61 @@ final class FlamingoRingGeometry {
                 maxX=Math.max(maxX,x);maxY=Math.max(maxY,y);maxZ=Math.max(maxZ,z);
             }
             float[] normals=new float[positions.length];
-            if(normalIndex>=0){
-                JsonObject na=accessors.get(normalIndex).getAsJsonObject();
-                JsonObject nv=views.get(na.get("bufferView").getAsInt()).getAsJsonObject();
-                int normalOffset=binStart+nv.get("byteOffset").getAsInt()+(na.has("byteOffset")?na.get("byteOffset").getAsInt():0);
-                int normalStride=nv.has("byteStride")?nv.get("byteStride").getAsInt():12;
-                for(int i=0;i<vertexCount;i++){
-                    int at=normalOffset+i*normalStride;
-                    float nx=data.getFloat(at),ny=data.getFloat(at+4),nz=data.getFloat(at+8);
-                    float len=(float)Math.sqrt(nx*nx+ny*ny+nz*nz);
-                    if(len>1.0e-8f){normals[i*3]=nx/len;normals[i*3+1]=ny/len;normals[i*3+2]=nz/len;}
-                }
-            }
             int[] indices=new int[indexCount];
             for(int i=0;i<indexCount;i++){
                 int at=indexOffset+i*indexStride;
                 indices[i]=indexType==5121?(data.get(at)&255):indexType==5123?(data.getShort(at)&65535):data.getInt(at);
             }
-            // GLB already contains smooth vertex normals. Preserve them: this mesh is
-            // exported with split vertices, so recomputing by index would make every
-            // tiny triangle independently flat-shaded and produce a speckled surface.
+
+            // The source GLB has flat face normals and split vertices. Average
+            // normals at coincident positions to restore smooth inflatable surfaces.
+            Map<VertexKey,float[]> sums=new HashMap<>();
+            int normalOffset=0,normalStride=12;
+            if(normalIndex>=0){
+                JsonObject na=accessors.get(normalIndex).getAsJsonObject();
+                JsonObject nv=views.get(na.get("bufferView").getAsInt()).getAsJsonObject();
+                normalOffset=binStart+nv.get("byteOffset").getAsInt()+(na.has("byteOffset")?na.get("byteOffset").getAsInt():0);
+                normalStride=nv.has("byteStride")?nv.get("byteStride").getAsInt():12;
+            }
+            for(int i=0;i<vertexCount;i++){
+                int p=i*3;
+                VertexKey key=new VertexKey(Math.round(positions[p]*10000.0f),
+                        Math.round(positions[p+1]*10000.0f),Math.round(positions[p+2]*10000.0f));
+                float[] sum=sums.computeIfAbsent(key,k->new float[3]);
+                if(normalIndex>=0){
+                    int at=normalOffset+i*normalStride;
+                    sum[0]+=data.getFloat(at);sum[1]+=data.getFloat(at+4);sum[2]+=data.getFloat(at+8);
+                }
+            }
             if(normalIndex<0){
                 for(int i=0;i<indices.length;i+=3){
-                    int a=indices[i]*3,b=indices[i+1]*3,c=indices[i+2]*3;
-                    float abx=positions[b]-positions[a],aby=positions[b+1]-positions[a+1],abz=positions[b+2]-positions[a+2];
-                    float acx=positions[c]-positions[a],acy=positions[c+1]-positions[a+1],acz=positions[c+2]-positions[a+2];
+                    int a=indices[i],b=indices[i+1],c=indices[i+2];
+                    int ap=a*3,bp=b*3,cp=c*3;
+                    float abx=positions[bp]-positions[ap],aby=positions[bp+1]-positions[ap+1],abz=positions[bp+2]-positions[ap+2];
+                    float acx=positions[cp]-positions[ap],acy=positions[cp+1]-positions[ap+1],acz=positions[cp+2]-positions[ap+2];
                     float nx=aby*acz-abz*acy,ny=abz*acx-abx*acz,nz=abx*acy-aby*acx;
-                    float len=(float)Math.sqrt(nx*nx+ny*ny+nz*nz);
-                    if(len>1.0e-8f){nx/=len;ny/=len;nz/=len;}
-                    for(int v:new int[]{a,b,c}){normals[v]=nx;normals[v+1]=ny;normals[v+2]=nz;}
+                    for(int v:new int[]{a,b,c}){
+                        int vp=v*3;
+                        VertexKey key=new VertexKey(Math.round(positions[vp]*10000.0f),
+                                Math.round(positions[vp+1]*10000.0f),Math.round(positions[vp+2]*10000.0f));
+                        float[] sum=sums.computeIfAbsent(key,k->new float[3]);
+                        sum[0]+=nx;sum[1]+=ny;sum[2]+=nz;
+                    }
                 }
+            }
+            for(int i=0;i<vertexCount;i++){
+                int p=i*3;
+                VertexKey key=new VertexKey(Math.round(positions[p]*10000.0f),
+                        Math.round(positions[p+1]*10000.0f),Math.round(positions[p+2]*10000.0f));
+                float[] sum=sums.get(key);
+                float len=(float)Math.sqrt(sum[0]*sum[0]+sum[1]*sum[1]+sum[2]*sum[2]);
+                if(len>1.0e-8f){normals[p]=sum[0]/len;normals[p+1]=sum[1]/len;normals[p+2]=sum[2]/len;}
             }
             return new Mesh(positions,normals,indices,minX,minY,minZ,maxX,maxY,maxZ);
         } catch(Exception ignored){ return null; }
     }
+
+    private record VertexKey(int x,int y,int z) {}
 
     private static final class Mesh {
         final float[] positions,normals; final int[] indices;
