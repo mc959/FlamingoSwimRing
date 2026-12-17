@@ -56,10 +56,9 @@ final class FlamingoRingGeometry {
         float z=0.5f+(mesh.positions[p+2]-centerZ)*scale;
         int r=PINK_R,g=PINK_G,b=PINK_B;
         // Keep the head pink, but tint the two eye patches black and the beak warm orange.
-        boolean eye = x>0.665f && y>0.665f
-                && (Math.abs(z-0.423f)<0.030f || Math.abs(z-0.577f)<0.030f)
-                && Math.abs(x-0.688f)<0.035f;
-        boolean beak = x>0.525f && x<0.655f && y>0.615f && y<0.705f
+        boolean eye = x>0.16f && x<0.35f && y>0.565f
+                && (Math.abs(z-0.438f)<0.035f || Math.abs(z-0.562f)<0.035f);
+        boolean beak = x<0.145f && y>0.36f && y<0.51f
                 && Math.abs(z-0.5f)<0.055f;
         if (eye) { r=0; g=0; b=0; }
         else if (beak) { r=255; g=145; b=12; }
