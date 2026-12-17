@@ -75,7 +75,9 @@ final class FlamingoRingGeometry {
             String json=new String(bytes,20,jsonLength,java.nio.charset.StandardCharsets.UTF_8).trim();
             JsonObject root=JsonParser.parseString(json).getAsJsonObject();
             JsonObject primitive=root.getAsJsonArray("meshes").get(0).getAsJsonObject().getAsJsonArray("primitives").get(0).getAsJsonObject();
-            int posIndex=primitive.getAsJsonObject("attributes").get("POSITION").getAsInt();
+            JsonObject attributes=primitive.getAsJsonObject("attributes");
+            int posIndex=attributes.get("POSITION").getAsInt();
+            int normalIndex=attributes.has("NORMAL")?attributes.get("NORMAL").getAsInt():-1;
             int idxIndex=primitive.get("indices").getAsInt();
             JsonArray accessors=root.getAsJsonArray("accessors"), views=root.getAsJsonArray("bufferViews");
             JsonObject pa=accessors.get(posIndex).getAsJsonObject(), ia=accessors.get(idxIndex).getAsJsonObject();
@@ -96,24 +98,37 @@ final class FlamingoRingGeometry {
                 minX=Math.min(minX,x);minY=Math.min(minY,y);minZ=Math.min(minZ,z);
                 maxX=Math.max(maxX,x);maxY=Math.max(maxY,y);maxZ=Math.max(maxZ,z);
             }
+            float[] normals=new float[positions.length];
+            if(normalIndex>=0){
+                JsonObject na=accessors.get(normalIndex).getAsJsonObject();
+                JsonObject nv=views.get(na.get("bufferView").getAsInt()).getAsJsonObject();
+                int normalOffset=binStart+nv.get("byteOffset").getAsInt()+(na.has("byteOffset")?na.get("byteOffset").getAsInt():0);
+                int normalStride=nv.has("byteStride")?nv.get("byteStride").getAsInt():12;
+                for(int i=0;i<vertexCount;i++){
+                    int at=normalOffset+i*normalStride;
+                    float nx=data.getFloat(at),ny=data.getFloat(at+4),nz=data.getFloat(at+8);
+                    float len=(float)Math.sqrt(nx*nx+ny*ny+nz*nz);
+                    if(len>1.0e-8f){normals[i*3]=nx/len;normals[i*3+1]=ny/len;normals[i*3+2]=nz/len;}
+                }
+            }
             int[] indices=new int[indexCount];
             for(int i=0;i<indexCount;i++){
                 int at=indexOffset+i*indexStride;
                 indices[i]=indexType==5121?(data.get(at)&255):indexType==5123?(data.getShort(at)&65535):data.getInt(at);
             }
-            float[] normals=new float[positions.length];
-            for(int i=0;i<indices.length;i+=3){
-                int a=indices[i]*3,b=indices[i+1]*3,c=indices[i+2]*3;
-                float abx=positions[b]-positions[a],aby=positions[b+1]-positions[a+1],abz=positions[b+2]-positions[a+2];
-                float acx=positions[c]-positions[a],acy=positions[c+1]-positions[a+1],acz=positions[c+2]-positions[a+2];
-                float nx=aby*acz-abz*acy,ny=abz*acx-abx*acz,nz=abx*acy-aby*acx;
-                normals[a]+=nx;normals[a+1]+=ny;normals[a+2]+=nz;
-                normals[b]+=nx;normals[b+1]+=ny;normals[b+2]+=nz;
-                normals[c]+=nx;normals[c+1]+=ny;normals[c+2]+=nz;
-            }
-            for(int i=0;i<normals.length;i+=3){
-                float len=(float)Math.sqrt(normals[i]*normals[i]+normals[i+1]*normals[i+1]+normals[i+2]*normals[i+2]);
-                if(len>0){normals[i]/=len;normals[i+1]/=len;normals[i+2]/=len;}
+            // GLB already contains smooth vertex normals. Preserve them: this mesh is
+            // exported with split vertices, so recomputing by index would make every
+            // tiny triangle independently flat-shaded and produce a speckled surface.
+            if(normalIndex<0){
+                for(int i=0;i<indices.length;i+=3){
+                    int a=indices[i]*3,b=indices[i+1]*3,c=indices[i+2]*3;
+                    float abx=positions[b]-positions[a],aby=positions[b+1]-positions[a+1],abz=positions[b+2]-positions[a+2];
+                    float acx=positions[c]-positions[a],acy=positions[c+1]-positions[a+1],acz=positions[c+2]-positions[a+2];
+                    float nx=aby*acz-abz*acy,ny=abz*acx-abx*acz,nz=abx*acy-aby*acx;
+                    float len=(float)Math.sqrt(nx*nx+ny*ny+nz*nz);
+                    if(len>1.0e-8f){nx/=len;ny/=len;nz/=len;}
+                    for(int v:new int[]{a,b,c}){normals[v]=nx;normals[v+1]=ny;normals[v+2]=nz;}
+                }
             }
             return new Mesh(positions,normals,indices,minX,minY,minZ,maxX,maxY,maxZ);
         } catch(Exception ignored){ return null; }
