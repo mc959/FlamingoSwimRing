@@ -21,6 +21,13 @@ public class FlamingoRingBlock extends BlockWithEntity {
     private static final MapCodec<FlamingoRingBlock> CODEC = createCodec(FlamingoRingBlock::new);
     private static final VoxelShape OUTLINE = VoxelShapes.cuboid(0.05, 0.0, 0.05, 0.95, 0.82, 0.95);
 
+    // Four collision strips approximate the inflatable ring while preserving its open center.
+    private static final VoxelShape COLLISION = VoxelShapes.union(
+            VoxelShapes.cuboid(0.08, 0.08, 0.08, 0.92, 0.30, 0.30),
+            VoxelShapes.cuboid(0.08, 0.08, 0.70, 0.92, 0.30, 0.92),
+            VoxelShapes.cuboid(0.08, 0.08, 0.30, 0.30, 0.30, 0.70),
+            VoxelShapes.cuboid(0.70, 0.08, 0.30, 0.92, 0.30, 0.70));
+
     public FlamingoRingBlock(Settings settings) {
         super(settings);
         setDefaultState(getStateManager().getDefaultState().with(WATERLOGGED, false));
@@ -65,7 +72,7 @@ public class FlamingoRingBlock extends BlockWithEntity {
     @Override
     public VoxelShape getCollisionShape(BlockState state, net.minecraft.world.BlockView world, BlockPos pos,
             net.minecraft.block.ShapeContext context) {
-        return VoxelShapes.empty();
+        return COLLISION;
     }
 
     @Override
