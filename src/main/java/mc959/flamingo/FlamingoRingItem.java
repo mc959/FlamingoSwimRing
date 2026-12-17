@@ -32,7 +32,6 @@ public class FlamingoRingItem extends Item {
             FlamingoRingEntity ring = FlamingoSwimRing.FLAMINGO_RING_ENTITY.create(world);
             if (ring == null) return ActionResult.FAIL;
             ring.refreshPositionAndAngles(x, y, z, player.getYaw(), 0.0f);
-            if (!world.isSpaceEmpty(ring)) return ActionResult.FAIL;
             world.spawnEntity(ring);
             player.startRiding(ring);
             if (!player.getAbilities().creativeMode) context.getStack().decrement(1);
