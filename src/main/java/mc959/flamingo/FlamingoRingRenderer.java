@@ -43,7 +43,7 @@ final class FlamingoRingGeometry {
         ellipsoid(pink, pos, normal, 0.688f, 0.690f, 0.423f, 0.014f, 0.014f, 0.010f,
                 20, 16, 12, light, overlay);
         ellipsoid(pink, pos, normal, 0.688f, 0.690f, 0.577f, 0.014f, 0.014f, 0.010f,
-                20, 16, 12, 20, 16, 12, light, overlay);
+                20, 16, 12, light, overlay);
         ellipsoid(pink, pos, normal, 0.50f, 0.285f, 0.245f, 0.16f, 0.055f, 0.075f,
                 PINK_R, PINK_G, PINK_B, light, overlay);
         ellipsoid(pink, pos, normal, 0.50f, 0.285f, 0.755f, 0.16f, 0.055f, 0.075f,
