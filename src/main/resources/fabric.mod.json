@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "flamingoswimring",
+  "version": "${version}",
+  "name": "Flamingo Swim Ring",
+  "description": "A placeable flamingo swim ring.",
+  "environment": "*",
+  "entrypoints": { "main": ["mc959.flamingo.FlamingoSwimRing"] },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.1",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
