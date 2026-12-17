@@ -3,7 +3,7 @@
   "id": "flamingoswimring",
   "version": "${version}",
   "name": "Flamingo Swim Ring",
-  "description": "A smooth 3D pink flamingo swim ring that can be placed on land or water.",
+  "description": "A rideable 3D flamingo swim ring with vanilla boat movement and buoyancy.",
   "environment": "*",
   "entrypoints": {
     "main": ["mc959.flamingo.FlamingoSwimRing"],
