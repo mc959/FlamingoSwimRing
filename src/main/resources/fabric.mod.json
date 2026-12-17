@@ -3,9 +3,12 @@
   "id": "flamingoswimring",
   "version": "${version}",
   "name": "Flamingo Swim Ring",
-  "description": "A placeable flamingo swim ring.",
+  "description": "A smooth 3D pink flamingo swim ring that can be placed on land or water.",
   "environment": "*",
-  "entrypoints": { "main": ["mc959.flamingo.FlamingoSwimRing"] },
+  "entrypoints": {
+    "main": ["mc959.flamingo.FlamingoSwimRing"],
+    "client": ["mc959.flamingo.FlamingoRingClient"]
+  },
   "depends": {
     "fabricloader": ">=0.16.0",
     "minecraft": "~1.21.1",
