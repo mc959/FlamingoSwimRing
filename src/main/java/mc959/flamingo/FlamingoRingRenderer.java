@@ -20,7 +20,11 @@ public class FlamingoRingRenderer implements BlockEntityRenderer<FlamingoRingBlo
     public void render(FlamingoRingBlockEntity entity, float tickDelta, MatrixStack matrices,
             VertexConsumerProvider vertexConsumers, int light, int overlay) {
         matrices.push();
-        if (entity.getCachedState().get(FlamingoRingBlock.WATERLOGGED)) matrices.translate(0.0, 0.85, 0.0);
+        if (entity.getCachedState().get(FlamingoRingBlock.WATERLOGGED)) {
+            double time = entity.getWorld() == null ? 0.0 : entity.getWorld().getTime() + tickDelta;
+            double bob = Math.sin(time * 0.08) * 0.025;
+            matrices.translate(0.0, 0.85 + bob, 0.0);
+        }
         FlamingoRingGeometry.render(matrices, vertexConsumers, light, overlay);
         matrices.pop();
     }
