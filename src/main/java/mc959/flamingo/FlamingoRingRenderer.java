@@ -54,13 +54,22 @@ final class FlamingoRingGeometry {
         Matrix4f matrix = entry.getPositionMatrix();
         float scale = 0.88f / Math.max(mesh.maxX-mesh.minX, mesh.maxZ-mesh.minZ);
         float centerX=(mesh.minX+mesh.maxX)*0.5f, centerZ=(mesh.minZ+mesh.maxZ)*0.5f;
-        for (int index : mesh.indices) {
-            int p=index*3;
-            vertex(out,matrix,entry,0.5f+(mesh.positions[p]-centerX)*scale,
-                    0.045f+(mesh.positions[p+1]-mesh.minY)*scale,
-                    0.5f+(mesh.positions[p+2]-centerZ)*scale,
-                    mesh.normals[p],mesh.normals[p+1],mesh.normals[p+2],PINK_R,PINK_G,PINK_B,light,overlay);
+        for (int i=0;i<mesh.indices.length;i+=3) {
+            modelVertex(mesh,mesh.indices[i],out,matrix,entry,centerX,centerZ,scale,light,overlay);
+            modelVertex(mesh,mesh.indices[i+1],out,matrix,entry,centerX,centerZ,scale,light,overlay);
+            modelVertex(mesh,mesh.indices[i+2],out,matrix,entry,centerX,centerZ,scale,light,overlay);
+            // The entity cutout render layer consumes quads; repeat the last vertex to form a triangle.
+            modelVertex(mesh,mesh.indices[i+2],out,matrix,entry,centerX,centerZ,scale,light,overlay);
         }
+    }
+
+    private static void modelVertex(Mesh mesh,int index,VertexConsumer out,Matrix4f matrix,MatrixStack.Entry entry,
+            float centerX,float centerZ,float scale,int light,int overlay) {
+        int p=index*3;
+        vertex(out,matrix,entry,0.5f+(mesh.positions[p]-centerX)*scale,
+                0.045f+(mesh.positions[p+1]-mesh.minY)*scale,
+                0.5f+(mesh.positions[p+2]-centerZ)*scale,
+                mesh.normals[p],mesh.normals[p+1],mesh.normals[p+2],PINK_R,PINK_G,PINK_B,light,overlay);
     }
 
     private static Mesh loadModel() {
