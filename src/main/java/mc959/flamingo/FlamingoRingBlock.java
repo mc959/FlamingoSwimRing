@@ -39,14 +39,13 @@ public class FlamingoRingBlock extends BlockWithEntity {
     }
 
     @Override
-    public BlockState getStateForNeighborUpdate(BlockState state, net.minecraft.world.WorldView world,
-            net.minecraft.world.tick.ScheduledTickView tickView, BlockPos pos,
-            net.minecraft.util.math.Direction direction, BlockPos neighborPos, BlockState neighborState,
-            net.minecraft.util.math.random.Random random) {
+    public BlockState getStateForNeighborUpdate(BlockState state, net.minecraft.world.World world,
+            BlockPos pos, net.minecraft.util.math.Direction direction, BlockPos neighborPos,
+            BlockState neighborState, net.minecraft.util.math.random.Random random) {
         if (state.get(WATERLOGGED)) {
-            tickView.scheduleFluidTick(pos, Fluids.WATER, Fluids.WATER.getTickRate(world));
+            world.scheduleFluidTick(pos, Fluids.WATER, Fluids.WATER.getTickRate(world));
         }
-        return super.getStateForNeighborUpdate(state, world, tickView, pos, direction, neighborPos, neighborState, random);
+        return super.getStateForNeighborUpdate(state, world, pos, direction, neighborPos, neighborState, random);
     }
 
     @Override
