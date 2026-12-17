@@ -48,8 +48,8 @@ final class FlamingoRingGeometry {
                 new float[]{0.082f,0.074f,0.063f,0.057f,0.055f},12,PINK_R,PINK_G,PINK_B,light,overlay);
         ellipsoid(out,pos,entry,0.665f,0.665f,0.50f,0.105f,0.082f,0.075f,PINK_R,PINK_G,PINK_B,light,overlay);
         tube(out,pos,entry,new float[][]{{0.62f,0.665f,0.50f},{0.535f,0.642f,0.50f}},new float[]{0.043f,0.006f},10,28,18,12,light,overlay);
-        ellipsoid(out,pos,entry,0.688f,0.690f,0.423f,0.014f,0.014f,0.010f,20,16,12,light,overlay);
-        ellipsoid(out,pos,entry,0.688f,0.690f,0.577f,0.014f,0.014f,0.010f,20,16,12,light,overlay);
+        ellipsoid(out,pos,entry,0.688f,0.690f,0.423f,0.014f,0.014f,0.010f,0,0,0,light,overlay);
+        ellipsoid(out,pos,entry,0.688f,0.690f,0.577f,0.014f,0.014f,0.010f,0,0,0,light,overlay);
         ellipsoid(out,pos,entry,0.50f,0.285f,0.245f,0.16f,0.055f,0.075f,PINK_R,PINK_G,PINK_B,light,overlay);
         ellipsoid(out,pos,entry,0.50f,0.285f,0.755f,0.16f,0.055f,0.075f,PINK_R,PINK_G,PINK_B,light,overlay);
     }
@@ -70,10 +70,19 @@ final class FlamingoRingGeometry {
     private static void modelVertex(Mesh mesh,int index,VertexConsumer out,Matrix4f matrix,MatrixStack.Entry entry,
             float centerX,float centerZ,float scale,int light,int overlay) {
         int p=index*3;
-        vertex(out,matrix,entry,0.5f+(mesh.positions[p]-centerX)*scale,
-                0.045f+(mesh.positions[p+1]-mesh.minY)*scale,
-                0.5f+(mesh.positions[p+2]-centerZ)*scale,
-                mesh.normals[p],mesh.normals[p+1],mesh.normals[p+2],PINK_R,PINK_G,PINK_B,light,overlay);
+        float x=0.5f+(mesh.positions[p]-centerX)*scale;
+        float y=0.045f+(mesh.positions[p+1]-mesh.minY)*scale;
+        float z=0.5f+(mesh.positions[p+2]-centerZ)*scale;
+        int r=PINK_R,g=PINK_G,b=PINK_B;
+        // Keep the head pink, but tint the two eye patches black and the beak warm orange.
+        boolean eye = x>0.665f && y>0.665f
+                && (Math.abs(z-0.423f)<0.030f || Math.abs(z-0.577f)<0.030f)
+                && Math.abs(x-0.688f)<0.035f;
+        boolean beak = x>0.525f && x<0.655f && y>0.615f && y<0.705f
+                && Math.abs(z-0.5f)<0.055f;
+        if (eye) { r=0; g=0; b=0; }
+        else if (beak) { r=255; g=145; b=12; }
+        vertex(out,matrix,entry,x,y,z,mesh.normals[p],mesh.normals[p+1],mesh.normals[p+2],r,g,b,light,overlay);
     }
 
     private static Mesh loadModel() {
