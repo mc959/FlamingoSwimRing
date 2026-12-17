@@ -5,7 +5,6 @@ import net.minecraft.client.render.block.entity.BlockEntityRenderer;
 import net.minecraft.client.render.block.entity.BlockEntityRendererFactory;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.Identifier;
-import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 
 public class FlamingoRingRenderer implements BlockEntityRenderer<FlamingoRingBlockEntity> {
@@ -31,7 +30,7 @@ final class FlamingoRingGeometry {
         VertexConsumer pink = consumers.getBuffer(RenderLayer.getEntityCutoutNoCull(WHITE));
         MatrixStack.Entry entry = matrices.peek();
         Matrix4f pos = entry.getPositionMatrix();
-        Matrix3f normal = entry.getNormalMatrix();
+        MatrixStack.Entry normal = entry;
 
         torus(pink, pos, normal, 0.5f, 0.20f, 0.5f, 0.305f, 0.092f,
                 48, 16, PINK_R, PINK_G, PINK_B, light, overlay);
@@ -55,7 +54,7 @@ final class FlamingoRingGeometry {
                 PINK_R, PINK_G, PINK_B, light, overlay);
     }
 
-    private static void torus(VertexConsumer out, Matrix4f p, Matrix3f n, float cx, float cy, float cz,
+    private static void torus(VertexConsumer out, Matrix4f p, MatrixStack.Entry n, float cx, float cy, float cz,
             float major, float minor, int around, int sides, int r, int g, int b, int light, int overlay) {
         for (int i=0;i<around;i++) {
             float u0=(float)(Math.PI*2*i/around), u1=(float)(Math.PI*2*(i+1)/around);
@@ -69,14 +68,14 @@ final class FlamingoRingGeometry {
         }
     }
 
-    private static void torusVertex(VertexConsumer out, Matrix4f p, Matrix3f n, float cx,float cy,float cz,
+    private static void torusVertex(VertexConsumer out, Matrix4f p, MatrixStack.Entry n, float cx,float cy,float cz,
             float major,float minor,float u,float v,int r,int g,int b,int light,int overlay) {
         float cv=(float)Math.cos(v), sv=(float)Math.sin(v), cu=(float)Math.cos(u), su=(float)Math.sin(u);
         float x=cx+(major+minor*cv)*cu, y=cy+minor*sv, z=cz+(major+minor*cv)*su;
         vertex(out,p,n,x,y,z,cv*cu,sv,cv*su,r,g,b,light,overlay);
     }
 
-    private static void tube(VertexConsumer out, Matrix4f p, Matrix3f n, float[][] points, float[] radii,
+    private static void tube(VertexConsumer out, Matrix4f p, MatrixStack.Entry n, float[][] points, float[] radii,
             int sides, int r, int g, int b, int light, int overlay) {
         for (int s=0;s<points.length-1;s++) {
             float[] a=points[s], c=points[s+1];
@@ -96,14 +95,14 @@ final class FlamingoRingGeometry {
         }
     }
 
-    private static void tubeVertex(VertexConsumer out,Matrix4f p,Matrix3f n,float[] c,float radius,
+    private static void tubeVertex(VertexConsumer out,Matrix4f p,MatrixStack.Entry n,float[] c,float radius,
             float sx,float sy,float sz,float ux,float uy,float uz,float angle,int r,int g,int b,int light,int overlay) {
         float ca=(float)Math.cos(angle),sa=(float)Math.sin(angle);
         float nx=sx*ca+ux*sa,ny=sy*ca+uy*sa,nz=sz*ca+uz*sa;
         vertex(out,p,n,c[0]+radius*nx,c[1]+radius*ny,c[2]+radius*nz,nx,ny,nz,r,g,b,light,overlay);
     }
 
-    private static void ellipsoid(VertexConsumer out, Matrix4f p, Matrix3f n, float cx,float cy,float cz,
+    private static void ellipsoid(VertexConsumer out, Matrix4f p, MatrixStack.Entry n, float cx,float cy,float cz,
             float rx,float ry,float rz,int r,int g,int bl,int light,int overlay) {
         int rings=12,sides=20;
         for(int i=0;i<rings;i++) {
@@ -118,14 +117,14 @@ final class FlamingoRingGeometry {
         }
     }
 
-    private static void sphereVertex(VertexConsumer out,Matrix4f p,Matrix3f n,float cx,float cy,float cz,
+    private static void sphereVertex(VertexConsumer out,Matrix4f p,MatrixStack.Entry n,float cx,float cy,float cz,
             float rx,float ry,float rz,float a,float b,int r,int g,int bl,int light,int overlay) {
         float x=(float)Math.cos(a)*(float)Math.cos(b),y=(float)Math.sin(a),z=(float)Math.cos(a)*(float)Math.sin(b);
         float nx=x/rx,ny=y/ry,nz=z/rz,nl=(float)Math.sqrt(nx*nx+ny*ny+nz*nz);
         vertex(out,p,n,cx+rx*x,cy+ry*y,cz+rz*z,nx/nl,ny/nl,nz/nl,r,g,bl,light,overlay);
     }
 
-    private static void vertex(VertexConsumer out,Matrix4f p,Matrix3f n,float x,float y,float z,
+    private static void vertex(VertexConsumer out,Matrix4f p,MatrixStack.Entry n,float x,float y,float z,
             float nx,float ny,float nz,int r,int g,int b,int light,int overlay) {
         out.vertex(p,x,y,z).color(r,g,b,255).texture(0,0).overlay(overlay).light(light).normal(n,nx,ny,nz);
     }
