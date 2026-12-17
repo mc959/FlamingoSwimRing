@@ -19,7 +19,7 @@ public class FlamingoRingEntityRenderer extends EntityRenderer<FlamingoRingEntit
     public void render(FlamingoRingEntity entity, float yaw, float tickDelta, MatrixStack matrices,
             VertexConsumerProvider vertexConsumers, int light) {
         matrices.push();
-        matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180.0f - yaw));
+        matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(90.0f - yaw));
         float bob = (float) Math.sin((entity.age + tickDelta) * 0.08) * 0.018f;
         matrices.translate(-1.0, bob, -1.0);
         matrices.scale(2.15f, 3.5f, 2.15f);
