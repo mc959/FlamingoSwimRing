@@ -17,7 +17,7 @@ final class FlamingoRingGeometry {
     private static final Mesh ORIGINAL_MODEL = loadModel();
 
     static void render(MatrixStack matrices, VertexConsumerProvider consumers, int light, int overlay) {
-        VertexConsumer out = consumers.getBuffer(RenderLayer.getEntityCutoutNoCull(WHITE));
+        VertexConsumer out = consumers.getBuffer(RenderLayer.getEntitySolid(WHITE));
         if (ORIGINAL_MODEL != null) {
             renderOriginal(ORIGINAL_MODEL, out, matrices.peek(), light, overlay);
             return;
@@ -166,6 +166,6 @@ final class FlamingoRingGeometry {
         vertex(o,p,n,cx+rx*x,cy+ry*y,cz+rz*z,nx/len,ny/len,nz/len,r,g,bl,light,overlay);
     }
     private static void vertex(VertexConsumer o,Matrix4f p,MatrixStack.Entry n,float x,float y,float z,float nx,float ny,float nz,int r,int g,int b,int light,int overlay){
-        o.vertex(p,x,y,z).color(r,g,b,255).texture(0,0).overlay(overlay).light(light).normal(n,nx,ny,nz);
+        o.vertex(p,x,y,z).color(r,g,b,255).texture(0.5f,0.5f).overlay(overlay).light(light).normal(n,nx,ny,nz);
     }
 }
