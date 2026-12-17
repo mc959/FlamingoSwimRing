@@ -14,7 +14,12 @@ public class FlamingoRingRenderer implements BlockEntityRenderer<FlamingoRingBlo
     @Override
     public void render(FlamingoRingBlockEntity entity, float tickDelta, MatrixStack matrices,
             VertexConsumerProvider vertexConsumers, int light, int overlay) {
+        matrices.push();
+        if (entity.getCachedState().get(FlamingoRingBlock.WATERLOGGED)) {
+            matrices.translate(0.0, 0.85, 0.0);
+        }
         FlamingoRingGeometry.render(matrices, vertexConsumers, light, overlay);
+        matrices.pop();
     }
 }
 
